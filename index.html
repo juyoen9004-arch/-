@@ -1409,6 +1409,67 @@
   .m-routine-title { margin: 20px 2px 20px; }
   .m-routine-actions { margin-top: 8px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   #mPlanSec, #mRoutineSec { scroll-margin-top: 14px; }
+
+  /* ============================================================
+     루틴 상단 요약 — 기상·취침 (펼침/접힘 모두 보임)
+     ============================================================ */
+  .m-routine-head { margin: -4px 0 14px; }
+  .m-routine-head:empty { display: none; }
+  .rh-ic { flex-shrink: 0; }
+
+  /* 공통: 시간 요약 줄 (종이·화이트 블루) */
+  .rh-times { display: none; }
+  .rh-ti { display: flex; align-items: center; gap: 6px; }
+  .rh-lbl { font-size: 12px; letter-spacing: 0.02em; }
+  .rh-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+  .rh-div { width: 1px; height: 16px; }
+
+  /* 화이트 블루 */
+  html[data-theme="blue"] .rh-times {
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 16px;
+    background: var(--mcard);
+    border: 1px solid var(--mcardborder);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04);
+  }
+  html[data-theme="blue"] .rh-times .rh-lbl { color: var(--msub); }
+  html[data-theme="blue"] .rh-times .rh-val { color: var(--mink); }
+  html[data-theme="blue"] .rh-times .rh-ic.wake { color: var(--maccent); }
+  html[data-theme="blue"] .rh-times .rh-ic.sleep { color: #7C6BE0; }
+  html[data-theme="blue"] .rh-times .rh-div { background: var(--mline); }
+
+  /* 다크 라임 — 반원 게이지 카드 */
+  .rh-gauge-card { display: none; }
+  html[data-theme="dark"] .rh-gauge-card {
+    display: block;
+    padding: 12px 14px 10px;
+    background: var(--mcard);
+    border: 1px solid var(--mcardborder);
+    border-radius: 18px;
+  }
+  html[data-theme="dark"] .rh-gauge { max-width: 232px; margin: 0 auto; line-height: 0; }
+  html[data-theme="dark"] #mRoutineSec.is-plan-collapsed .rh-gauge { max-width: 300px; }
+  html[data-theme="dark"] .rh-gauge svg { display: block; width: 100%; height: auto; }
+  html[data-theme="dark"] .rh-gauge-times {
+    display: flex; align-items: baseline; justify-content: center; gap: 7px;
+    margin-top: 2px; font-size: 12.5px; color: var(--msub);
+  }
+  html[data-theme="dark"] .rh-gauge-times .rh-val { font-size: 14.5px; }
+  html[data-theme="dark"] .rh-gauge-times .wake { color: #C6F432; }
+  html[data-theme="dark"] .rh-gauge-times .sleep { color: #B4A7FF; }
+  html[data-theme="dark"] .rh-gauge-times .rh-div { background: var(--mline); height: 12px; align-self: center; }
+
+  /* 종이 세이지 — 시간표 상단 시간 줄 */
+  #viewPaperWrap .paper-times {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 7px 0 9px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+  #viewPaperWrap .paper-times .rh-ic { color: #6B8F7B; }
+  #viewPaperWrap .paper-times .rh-val { font-size: 13.5px; font-weight: 400; color: var(--ink); }
+  #viewPaperWrap .paper-times .rh-div { background: var(--line); height: 12px; }
 </style>
 </head>
 <body>
@@ -1530,6 +1591,7 @@
               <h2>시간표</h2>
               <div class="sheet-stats" id="sheetStats"></div>
             </div>
+            <div class="paper-times" id="paperTimes"></div>
 
             <div class="timeline" id="timeline"></div>
             <div id="overflowBox"></div>
@@ -1644,6 +1706,7 @@
       <!-- ============ 아래: 오늘의 루틴 ============ -->
       <section class="m-routine-block" id="mRoutineSec" aria-label="오늘의 루틴">
         <h2 class="m-title m-routine-title" id="mRoutineTitle">오늘의 루틴</h2>
+        <div class="m-routine-head" id="mRoutineHead"></div>
         <div id="mRoutine">
           <div id="mProgress"></div>
           <div id="mTimeline"></div>
@@ -2085,6 +2148,47 @@
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV_SVG = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var PLAY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  var SUN_SVG = '<svg class="rh-ic wake" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+    '<path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5" ' +
+    'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var MOON_SVG = '<svg class="rh-ic sleep" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
+    '<path d="M20.4 14.8A8.6 8.6 0 1 1 9.2 3.6a8.6 8.6 0 0 0 11.2 11.2z" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+  /* ------------------------------------------------------------
+     루틴 상단 기상·취침 요약 (펼침·접힘 모두 노출)
+     - 화이트 블루 : 시간 카드
+     - 다크 라임   : 반원 게이지 카드
+     - 종이 세이지 : 시간표 상단 시간 줄
+     ------------------------------------------------------------ */
+  function renderRoutineHead() {
+    var wake = dayData.wake || '07:00';
+    var sleep = dayData.sleep || '23:30';
+
+    $('mRoutineHead').innerHTML =
+      '<div class="rh-times">' +
+        '<span class="rh-ti">' + SUN_SVG + '<span class="rh-lbl">기상</span><span class="rh-val">' + esc(wake) + '</span></span>' +
+        '<span class="rh-div" aria-hidden="true"></span>' +
+        '<span class="rh-ti">' + MOON_SVG + '<span class="rh-lbl">취침</span><span class="rh-val">' + esc(sleep) + '</span></span>' +
+      '</div>' +
+      '<div class="rh-gauge-card">' +
+        '<div class="rh-gauge">' + gaugeSvg(wake, sleep) + '</div>' +
+        '<div class="rh-gauge-times">' +
+          '<span class="rh-lbl">기상</span><span class="rh-val wake">' + esc(wake) + '</span>' +
+          '<span class="rh-div" aria-hidden="true"></span>' +
+          '<span class="rh-lbl">취침</span><span class="rh-val sleep">' + esc(sleep) + '</span>' +
+        '</div>' +
+      '</div>';
+
+    $('mRoutineSec').classList.toggle('is-plan-collapsed', mCollapsed);
+
+    $('paperTimes').innerHTML =
+      '<span class="rh-ti">' + SUN_SVG + '<span>기상</span><span class="rh-val">' + esc(wake) + '</span></span>' +
+      '<span class="rh-div" aria-hidden="true"></span>' +
+      '<span class="rh-ti">' + MOON_SVG + '<span>취침</span><span class="rh-val">' + esc(sleep) + '</span></span>';
+  }
+
 
   function gaugeSvg(wake, sleep) {
     var wakeM = toMin(wake || '07:00');
@@ -2250,6 +2354,7 @@
     lastGeneratedRows = plan.rows;
     renderPaper(plan);
     renderModern(plan);
+    renderRoutineHead();
   }
 
   /* ------------------------------------------------------------
