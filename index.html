@@ -422,18 +422,38 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 2px;
+    gap: 4px;
     border-bottom: 1px solid var(--line-soft);
     font-size: 13px;
   }
-  #viewPaperWrap .mini-item-info { min-width: 0; flex: 1; }
+  /* 항목 본문을 누르면 수정 시트가 열린다 */
+  #viewPaperWrap .mini-item-open {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 2px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  #viewPaperWrap .mini-item-open:active { background: #F6FAF7; }
+  #viewPaperWrap .mini-item-open .chev { color: var(--ink-muted); flex-shrink: 0; }
+  #viewPaperWrap .mini-item-text { min-width: 0; flex: 1; display: block; }
   #viewPaperWrap .mini-item-title {
+    display: block;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   #viewPaperWrap .mini-item-sub {
+    display: block;
     font-size: 11.5px;
     color: var(--ink-soft);
     font-family: 'JetBrains Mono', 'GowunDodum', monospace;
@@ -443,9 +463,13 @@
     background: transparent;
     color: var(--ink-muted);
     font-size: 16px;
+    min-width: 36px;
+    min-height: 44px;
     padding: 2px 6px;
     cursor: pointer;
+    flex-shrink: 0;
   }
+  #viewPaperWrap .del-x:active { color: var(--ink); }
 
   /* Paper Timetable Sheet */
   #viewPaperWrap .sheet-top {
@@ -565,6 +589,42 @@
   #viewPaperWrap .tag-fixed {
     border-color: var(--ink);
     color: var(--ink);
+  }
+  #viewPaperWrap .t-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  #viewPaperWrap .t-edit {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: #5B7E6B;
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1.3;
+    padding: 2px 2px;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: #C9D8CF;
+  }
+  /* 보이는 글자는 작게 두고 손가락이 닿는 영역은 넓힌다 */
+  #viewPaperWrap .t-edit::after {
+    content: '';
+    position: absolute;
+    inset: -12px -10px;
+  }
+  #viewPaperWrap .t-edit:active { color: var(--ink); }
+  #viewPaperWrap .mini-item-open:focus-visible,
+  #viewPaperWrap .del-x:focus-visible,
+  #viewPaperWrap .t-edit:focus-visible {
+    outline: 1.5px solid #6B8F7B;
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   #viewPaperWrap .t-how {
@@ -1326,6 +1386,98 @@
   }
   html[data-theme="dark"] .sheet-btn.danger { color: #FCA5A5; border-color: #7F1D1D; }
 
+  /* 종이 세이지 — 바텀시트도 오프화이트·세이지 그린·한지 글씨체로 */
+  html[data-theme="paper"] .sheet-backdrop { background: rgba(24, 24, 27, 0.38); }
+  html[data-theme="paper"] .sheet {
+    --mbg: #FFFFFF;
+    --mink: #18181B;
+    --msub: #71717A;
+    --mmuted: #A1A1AA;
+    --mline: #E4E4E7;
+    --maccent: #6B8F7B;
+    --maccent2: #6B8F7B;
+    --maccent-soft: #F3F7F4;
+    --mcard: #FFFFFF;
+    --mcardborder: #E4E4E7;
+    --mcta-text: #FFFFFF;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: 'GowunDodum', 'Pretendard', -apple-system, sans-serif;
+    border-top: 1.5px solid var(--ink);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 30px rgba(24, 24, 27, 0.14);
+  }
+  html[data-theme="paper"] .sheet-grab { background: var(--line); }
+  html[data-theme="paper"] .sheet-close {
+    right: 12px;
+    top: 10px;
+    width: 40px;
+    height: 40px;
+    color: var(--ink-soft);
+  }
+  html[data-theme="paper"] .sheet h3 {
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  html[data-theme="paper"] .sheet-field > label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  html[data-theme="paper"] .sheet-field input[type="text"],
+  html[data-theme="paper"] .time-row input[type="time"] {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-weight: 400;
+    font-family: inherit;
+  }
+  html[data-theme="paper"] .sheet-field input[type="text"]:focus,
+  html[data-theme="paper"] .time-row input[type="time"]:focus {
+    border-color: #6B8F7B;
+    box-shadow: 0 0 0 2px rgba(107, 143, 123, 0.16);
+  }
+  html[data-theme="paper"] .sheet-field input[type="text"].invalid { border-color: #DC2626; }
+  html[data-theme="paper"] .time-row span { color: var(--ink-muted); }
+  html[data-theme="paper"] .sheet-chip {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  html[data-theme="paper"] .sheet-chip.on {
+    border: 1.5px solid #6B8F7B;
+    background: #F3F7F4;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  html[data-theme="paper"] .sheet-btn {
+    border-radius: 5px;
+    font-weight: 400;
+  }
+  html[data-theme="paper"] .sheet-btn.primary {
+    background: #F6FAF7;
+    color: var(--ink);
+    border: 1.5px solid #5B7E6B;
+    font-size: 15px;
+  }
+  html[data-theme="paper"] .sheet-btn.primary:active { background: #E9F1EC; }
+  html[data-theme="paper"] .sheet-btn.danger {
+    background: #FFFFFF;
+    border: 1px solid #FCA5A5;
+    color: #DC2626;
+    border-radius: 5px;
+    font-size: 13.5px;
+  }
+
   /* ============================================================
      SINGLE-PAGE FLOW — 하루 계획하기 → 오늘의 루틴 (blue / dark)
      ============================================================ */
@@ -2075,10 +2227,13 @@
       var div = document.createElement('div');
       div.className = 'mini-item';
       div.innerHTML =
-        '<div class="mini-item-info">' +
-          '<div class="mini-item-title">' + esc(f.title) + '</div>' +
-          '<div class="mini-item-sub">' + f.start + ' ~ ' + f.end + '</div>' +
-        '</div>' +
+        '<button type="button" class="mini-item-open" data-edit-fixed="' + esc(f.id) + '" aria-label="' + esc(f.title) + ' 고정 일정 수정">' +
+          '<span class="mini-item-text">' +
+            '<span class="mini-item-title">' + esc(f.title) + '</span>' +
+            '<span class="mini-item-sub">' + esc(f.start) + ' ~ ' + esc(f.end) + '</span>' +
+          '</span>' +
+          CHEV_SVG +
+        '</button>' +
         '<button class="del-x" type="button" aria-label="삭제">×</button>';
       div.querySelector('.del-x').addEventListener('click', function() {
         dayData.fixed = dayData.fixed.filter(function(x) { return x.id !== f.id; });
@@ -2095,10 +2250,13 @@
       var div = document.createElement('div');
       div.className = 'mini-item';
       div.innerHTML =
-        '<div class="mini-item-info">' +
-          '<div class="mini-item-title">' + esc(t.title) + '</div>' +
-          '<div class="mini-item-sub">' + m.label + ' · ' + t.dur + '분</div>' +
-        '</div>' +
+        '<button type="button" class="mini-item-open" data-edit-flex="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 할 일 수정">' +
+          '<span class="mini-item-text">' +
+            '<span class="mini-item-title">' + esc(t.title) + '</span>' +
+            '<span class="mini-item-sub">' + m.label + ' · ' + t.dur + '분</span>' +
+          '</span>' +
+          CHEV_SVG +
+        '</button>' +
         '<button class="del-x" type="button" aria-label="삭제">×</button>';
       div.querySelector('.del-x').addEventListener('click', function() {
         dayData.flex = dayData.flex.filter(function(x) { return x.id !== t.id; });
@@ -2145,6 +2303,13 @@
         tagTxt = m.label + ' · ' + r.dur + '분';
       }
 
+      var toolsHtml = '<span class="' + tagCls + '">' + tagTxt + '</span>';
+      if (r.kind === 'fixed') {
+        toolsHtml += '<button type="button" class="t-edit" data-edit-fixed="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 수정">수정</button>';
+      } else if (r.kind === 'flex') {
+        toolsHtml += '<button type="button" class="t-edit" data-edit-flex="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 수정">수정</button>';
+      }
+
       row.innerHTML =
         '<div class="t-time">' +
           '<strong>' + toHHMM(r.s) + '</strong>' +
@@ -2156,7 +2321,7 @@
               (isCheckable ? '<div class="chk">' + (done ? '✓' : '') + '</div>' : '') +
               '<div class="t-title">' + esc(r.title) + '</div>' +
             '</div>' +
-            '<span class="' + tagCls + '">' + tagTxt + '</span>' +
+            '<div class="t-tools">' + toolsHtml + '</div>' +
           '</div>' +
           '<div class="t-how"><span>·</span><span>' + esc(r.tip) + '</span></div>' +
         '</div>';
@@ -2520,6 +2685,30 @@
     isCollapsed = false;
     render();
   });
+
+  /* ------------------------------------------------------------
+     Paper: 목록·시간표에서 눌러 수정 시트 열기
+     ------------------------------------------------------------ */
+  function editTargetFromEvent(e) {
+    var fb = e.target.closest('[data-edit-fixed]');
+    if (fb) {
+      var fid = fb.getAttribute('data-edit-fixed');
+      var f = (dayData.fixed || []).filter(function(x) { return x.id === fid; })[0];
+      if (f) openFixedSheet(f);
+      return true;
+    }
+    var tb = e.target.closest('[data-edit-flex]');
+    if (tb) {
+      var tid = tb.getAttribute('data-edit-flex');
+      var t = (dayData.flex || []).filter(function(x) { return x.id === tid; })[0];
+      if (t) openFlexSheet(t);
+      return true;
+    }
+    return false;
+  }
+  $('fixedList').addEventListener('click', editTargetFromEvent);
+  $('flexList').addEventListener('click', editTargetFromEvent);
+  $('timeline').addEventListener('click', editTargetFromEvent);
 
   /* ------------------------------------------------------------
      Modern events
