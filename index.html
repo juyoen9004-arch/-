@@ -1470,6 +1470,41 @@
   #viewPaperWrap .paper-times .rh-ic { color: #6B8F7B; }
   #viewPaperWrap .paper-times .rh-val { font-size: 13.5px; font-weight: 400; color: var(--ink); }
   #viewPaperWrap .paper-times .rh-div { background: var(--line); height: 12px; }
+
+  /* ============================================================
+     PC WIDE (>= 820px) — 화이트 블루 / 다크 라임 좌우 2단
+     왼쪽: 하루 계획하기 · 오른쪽: 오늘의 루틴 (종이 세이지와 같은 구조)
+     모바일(<= 819px)은 위 규칙 그대로 1단 유지
+     ============================================================ */
+  @media (min-width: 820px) {
+    /* 테마 바·본문 폭을 종이 세이지와 맞춘다 */
+    html[data-theme="blue"] .theme-bar,
+    html[data-theme="dark"] .theme-bar {
+      max-width: 980px;
+      justify-content: flex-start;
+    }
+    html[data-theme="blue"] .app-shell,
+    html[data-theme="dark"] .app-shell { max-width: 980px; }
+
+    /* 좌우 2단 */
+    #viewModern .m-wrap {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    #viewModern .m-wrap > .m-plan-block { grid-column: 1; grid-row: 1; }
+    #viewModern .m-wrap > .m-routine-block { grid-column: 2; grid-row: 1; }
+    #viewModern .m-wrap > .m-join { display: none; }
+    /* 두 열의 제목을 같은 높이에 맞춘다 */
+    #viewModern .m-routine-title { margin-top: 16px; }
+
+    /* 하루 계획하기를 접으면 빈 왼쪽 열 없이 오늘의 루틴이 전체 폭 1단으로 */
+    #viewModern .m-wrap.is-plan-collapsed { grid-template-columns: 1fr; }
+    #viewModern .m-wrap.is-plan-collapsed > .m-plan-block { grid-column: 1 / -1; grid-row: 1; }
+    #viewModern .m-wrap.is-plan-collapsed > .m-routine-block { grid-column: 1 / -1; grid-row: 2; }
+    #viewModern .m-wrap.is-plan-collapsed .m-routine-title { margin-top: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -2182,6 +2217,7 @@
       '</div>';
 
     $('mRoutineSec').classList.toggle('is-plan-collapsed', mCollapsed);
+    $('mWrap').classList.toggle('is-plan-collapsed', mCollapsed);
 
     $('paperTimes').innerHTML =
       '<span class="rh-ti">' + SUN_SVG + '<span>기상</span><span class="rh-val">' + esc(wake) + '</span></span>' +
