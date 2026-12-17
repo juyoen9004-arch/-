@@ -1124,7 +1124,12 @@
     min-height: 50px;
   }
   html[data-theme="dark"] .tl-row.done .tl-node { background: #B4A7FF; border-color: #B4A7FF; color: #141418; }
-  html[data-theme="dark"] .tl-row.done .tl-title { color: #D9D9E0; }
+  html[data-theme="dark"] .tl-row.done .tl-title {
+    color: #D9D9E0;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: #D9D9E0;
+  }
   html[data-theme="dark"] .tl-row.current .tl-time { color: #C6F432; }
   html[data-theme="dark"] .tl-row.current .tl-body {
     background: rgba(198, 244, 50, 0.13);
