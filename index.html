@@ -458,18 +458,6 @@
     color: var(--ink-soft);
     font-family: 'JetBrains Mono', 'GowunDodum', monospace;
   }
-  #viewPaperWrap .del-x {
-    border: none;
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 16px;
-    min-width: 36px;
-    min-height: 44px;
-    padding: 2px 6px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  #viewPaperWrap .del-x:active { color: var(--ink); }
 
   /* Paper Timetable Sheet */
   #viewPaperWrap .sheet-top {
@@ -620,7 +608,6 @@
   }
   #viewPaperWrap .t-edit:active { color: var(--ink); }
   #viewPaperWrap .mini-item-open:focus-visible,
-  #viewPaperWrap .del-x:focus-visible,
   #viewPaperWrap .t-edit:focus-visible {
     outline: 1.5px solid #6B8F7B;
     outline-offset: 2px;
@@ -2233,13 +2220,7 @@
             '<span class="mini-item-sub">' + esc(f.start) + ' ~ ' + esc(f.end) + '</span>' +
           '</span>' +
           CHEV_SVG +
-        '</button>' +
-        '<button class="del-x" type="button" aria-label="삭제">×</button>';
-      div.querySelector('.del-x').addEventListener('click', function() {
-        dayData.fixed = dayData.fixed.filter(function(x) { return x.id !== f.id; });
-        saveDay(currentDate, dayData);
-        render();
-      });
+        '</button>';
       fxEl.appendChild(div);
     });
 
@@ -2256,13 +2237,7 @@
             '<span class="mini-item-sub">' + m.label + ' · ' + t.dur + '분</span>' +
           '</span>' +
           CHEV_SVG +
-        '</button>' +
-        '<button class="del-x" type="button" aria-label="삭제">×</button>';
-      div.querySelector('.del-x').addEventListener('click', function() {
-        dayData.flex = dayData.flex.filter(function(x) { return x.id !== t.id; });
-        saveDay(currentDate, dayData);
-        render();
-      });
+        '</button>';
       flEl.appendChild(div);
     });
 
