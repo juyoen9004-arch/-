@@ -1559,6 +1559,137 @@
     font-size: 13.5px;
   }
 
+  /* ---- 분할 배치 확인 모달 + 남는 시간에 나눠 넣기 버튼 ---- */
+  .split-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+  .split-modal {
+    width: 100%;
+    max-width: 372px;
+    background: var(--mcard, #FFFFFF);
+    color: var(--mink, #0B1220);
+    font-family: var(--mfont, 'Pretendard', -apple-system, sans-serif);
+    border-radius: 18px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+    animation: splitPop 0.18s ease-out;
+    box-sizing: border-box;
+  }
+  @keyframes splitPop {
+    from { transform: translateY(10px) scale(0.98); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .split-modal h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    color: var(--mink, #0B1220);
+    word-break: keep-all;
+  }
+  .split-list {
+    margin: 0;
+    padding: 10px 12px;
+    list-style: none;
+    border: 1px dashed var(--mline, #E5E7EB);
+    border-radius: 12px;
+    background: var(--mbg, #F8FAFC);
+  }
+  .split-list li {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.65;
+    color: var(--mink, #0B1220);
+    word-break: keep-all;
+  }
+  .split-lead {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--msub, #6B7280);
+    word-break: keep-all;
+  }
+  .split-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .split-btn {
+    flex: 1;
+    min-height: 48px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .split-btn.ghost {
+    border: 1.5px solid var(--mline, #E5E7EB);
+    background: var(--mcard, #FFFFFF);
+    color: var(--msub, #6B7280);
+  }
+  .split-btn.ghost:active { opacity: 0.7; }
+  .split-btn.primary {
+    border: none;
+    background: linear-gradient(180deg, var(--maccent2, #2563EB), var(--maccent, #1D4ED8));
+    color: var(--mcta-text, #FFFFFF);
+  }
+  .split-btn.primary:active { transform: scale(0.99); }
+
+  html[data-theme="paper"] .split-backdrop { background: rgba(24, 24, 27, 0.38); }
+  html[data-theme="paper"] .split-modal {
+    --mbg: #FAFAFA;
+    --mink: #18181B;
+    --msub: #71717A;
+    --mline: #E4E4E7;
+    --maccent: #6B8F7B;
+    --maccent2: #6B8F7B;
+    --mcta-text: #FFFFFF;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: 'GowunDodum', 'Pretendard', -apple-system, sans-serif;
+    border-top: 1.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 14px 40px rgba(24, 24, 27, 0.16);
+  }
+  html[data-theme="paper"] .split-modal h3 { font-weight: 400; font-size: 19px; }
+  html[data-theme="paper"] .split-list li { font-weight: 400; }
+  html[data-theme="paper"] .split-btn { border-radius: 5px; font-weight: 400; font-size: 14.5px; }
+  html[data-theme="paper"] .split-btn.ghost { background: #FFFFFF; color: var(--ink-soft); border-color: var(--line); }
+  html[data-theme="paper"] .split-btn.primary { background: #F6FAF7; color: var(--ink); border: 1.5px solid #5B7E6B; }
+  html[data-theme="paper"] .split-btn.primary:active { background: #E9F1EC; }
+
+  #viewPaperWrap .overflow-split-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid #6B8F7B;
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #viewPaperWrap .overflow-split-btn:active { background: #F3F7F4; }
+
+  .m-note-split-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--maccent2), var(--maccent));
+    color: var(--mcta-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .m-note-split-btn:active { opacity: 0.85; }
+
   /* ============================================================
      SINGLE-PAGE FLOW — 하루 계획하기 → 오늘의 루틴 (purple / dark)
      ============================================================ */
@@ -2302,6 +2433,11 @@
   <div class="sheet install-sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installHeading"></div>
 </div>
 
+<!-- ============ 빈 시간 부족 확인 모달 ============ -->
+<div class="sheet-backdrop split-backdrop" id="splitBackdrop" hidden>
+  <div class="split-modal" id="splitModal" role="dialog" aria-modal="true" aria-labelledby="splitTitle"></div>
+</div>
+
 <script>
 (function() {
   'use strict';
@@ -2558,6 +2694,7 @@
        - 밤 10시 전    : 18:00~22:00 빈 시간 → 22:00 전 아무 곳 → 하루 전체
        - 취침 전       : 활동 종료(취침 30분 전)에서 뒤로 세어 가장 늦은 빈 시간 */
     var GAP_BUFFER = 10;
+    var MIN_SPLIT_CHUNK = 20;
     var workGaps = gaps.map(function(g) { return { s: g.s, e: g.e, booked: [] }; });
     var placed = [];
     var unplaced = [];
@@ -2567,7 +2704,8 @@
       var ge = Math.min(g.e, hi);
       return ge - gs >= 10 ? { gs: gs, ge: ge } : null;
     }
-    function pickForward(dur, lo, hi) {
+    function pickForward(dur, lo, hi, buf) {
+      var gapBuf = (buf == null) ? GAP_BUFFER : buf;
       for (var gi = 0; gi < workGaps.length; gi++) {
         var g = workGaps[gi];
         var c = clipGap(g, lo, hi);
@@ -2580,16 +2718,17 @@
           var hit = null;
           for (var bi = 0; bi < booked.length; bi++) {
             var bk = booked[bi];
-            if (cand < bk.e + GAP_BUFFER && cand + dur > bk.s - GAP_BUFFER) { hit = bk; break; }
+            if (cand < bk.e + gapBuf && cand + dur > bk.s - gapBuf) { hit = bk; break; }
           }
           if (!hit) { ok = true; break; }
-          cand = hit.e + GAP_BUFFER;
+          cand = hit.e + gapBuf;
         }
         if (ok && cand + dur <= c.ge) return { gi: gi, s: cand, e: cand + dur };
       }
       return null;
     }
-    function pickBackward(dur, lo, hi) {
+    function pickBackward(dur, lo, hi, buf) {
+      var gapBuf = (buf == null) ? GAP_BUFFER : buf;
       for (var gi = workGaps.length - 1; gi >= 0; gi--) {
         var g = workGaps[gi];
         var c = clipGap(g, lo, hi);
@@ -2602,52 +2741,169 @@
           var hit = null;
           for (var bi = 0; bi < booked.length; bi++) {
             var bk = booked[bi];
-            if (candEnd - dur < bk.e + GAP_BUFFER && candEnd > bk.s - GAP_BUFFER) { hit = bk; break; }
+            if (candEnd - dur < bk.e + gapBuf && candEnd > bk.s - gapBuf) { hit = bk; break; }
           }
           if (!hit) { ok = true; break; }
-          candEnd = hit.s - GAP_BUFFER;
+          candEnd = hit.s - gapBuf;
         }
         if (ok && candEnd - dur >= c.gs) return { gi: gi, s: candEnd - dur, e: candEnd };
       }
       return null;
     }
 
-    var queue = (dayData.flex || []).slice().sort(function(a, b) {
-      return prefInfo(a.cat).rank - prefInfo(b.cat).rank;
-    });
+    /* 선호 시간대별 탐색 범위 — 앞에서부터 차례로 시도한다.
+       before12    : 12시 전 → (분할 허용 시) 하루 전체
+       before18    : 12~18시 → 18시 전 → (분할 허용 시) 하루 전체
+       before22    : 18~22시 → 22시 전 → (분할 허용 시) 하루 전체
+       beforeSleep : 하루 전체를 뒤에서부터 / wake·any : 하루 전체 앞에서부터
+       noFallback: 통째 배치일 때는 선호 시간대만 본다 — 선호 시간대에 못 들어가면
+       다른 시간대로 옮기지 않고 unplaced로 두어 사용자에게 분할 여부를 묻는다. */
+    function scopesFor(prefKey, opts) {
+      var withFallback = !(opts && opts.noFallback);
+      var t12 = Math.min(720, activeEnd);
+      var t18 = Math.min(1080, activeEnd);
+      var t22 = Math.min(1320, activeEnd);
+      if (prefKey === 'before12') {
+        var a = [ { lo: activeStart, hi: t12, dir: 'fwd' } ];
+        if (withFallback) a.push({ lo: activeStart, hi: activeEnd, dir: 'fwd' });
+        return a;
+      }
+      if (prefKey === 'before18') {
+        var b = [ { lo: 720, hi: t18, dir: 'fwd' }, { lo: activeStart, hi: t18, dir: 'fwd' } ];
+        if (withFallback) b.push({ lo: activeStart, hi: activeEnd, dir: 'fwd' });
+        return b;
+      }
+      if (prefKey === 'before22') {
+        var c = [ { lo: 1080, hi: t22, dir: 'fwd' }, { lo: activeStart, hi: t22, dir: 'fwd' } ];
+        if (withFallback) c.push({ lo: activeStart, hi: activeEnd, dir: 'fwd' });
+        return c;
+      }
+      if (prefKey === 'beforeSleep') {
+        return [ { lo: activeStart, hi: activeEnd, dir: 'back' } ];
+      }
+      return [ { lo: activeStart, hi: activeEnd, dir: 'fwd' } ];
+    }
+    function findSlot(dur, sc) {
+      if (sc.hi - sc.lo < 10) return null;
+      if (sc.dir === 'back') {
+        return pickBackward(dur, sc.lo, sc.hi, GAP_BUFFER) || pickBackward(dur, sc.lo, sc.hi, 0);
+      }
+      return pickForward(dur, sc.lo, sc.hi, GAP_BUFFER) || pickForward(dur, sc.lo, sc.hi, 0);
+    }
+    function freeFragments(sc) {
+      var out = [];
+      for (var gi = 0; gi < workGaps.length; gi++) {
+        var g = workGaps[gi];
+        var c = clipGap(g, sc.lo, sc.hi);
+        if (!c) continue;
+        var booked = g.booked.slice().sort(function(a, b) { return a.s - b.s; });
+        var cur = c.gs;
+        for (var bi = 0; bi < booked.length; bi++) {
+          var bk = booked[bi];
+          if (bk.e <= cur) continue;
+          if (bk.s >= c.ge) break;
+          if (bk.s - cur >= 10) out.push({ gi: gi, s: cur, e: bk.s });
+          cur = Math.max(cur, bk.e);
+        }
+        if (c.ge - cur >= 10) out.push({ gi: gi, s: cur, e: c.ge });
+      }
+      if (sc.dir === 'back') out.reverse();
+      return out;
+    }
 
-    queue.forEach(function(task, idx) {
+    /* 1) 선호 시간대의 한 빈 칸에 통째로 들어가면 그대로 배치 (여백 10분 → 딱 맞는 칸 0분) */
+    function placeWhole(task, prefKey, dur, tip) {
+      var scopes = scopesFor(prefKey, { noFallback: true });
+      for (var si = 0; si < scopes.length; si++) {
+        var slot = findSlot(dur, scopes[si]);
+        if (slot) {
+          workGaps[slot.gi].booked.push({ s: slot.s, e: slot.e });
+          placed.push({ id: task.id, flexId: task.id, s: slot.s, e: slot.e, dur: dur, title: task.title, cat: prefKey, tip: tip });
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /* 2) task.split === true 인 할 일만 — 빈 시간 조각들(최소 20분)에 순서대로 나눠 배치 */
+    function placeSplit(task, prefKey, dur, tip) {
+      var scopes = scopesFor(prefKey);
+      var chunks = [];
+      var remaining = dur;
+      for (var si = 0; si < scopes.length && remaining > 0; si++) {
+        var sc = scopes[si];
+        if (sc.hi - sc.lo < 10) continue;
+        var slot = findSlot(remaining, sc);
+        if (slot) {
+          workGaps[slot.gi].booked.push({ s: slot.s, e: slot.e });
+          chunks.push({ s: slot.s, e: slot.e, dur: remaining });
+          remaining = 0;
+          break;
+        }
+        var frags = freeFragments(sc);
+        for (var fi = 0; fi < frags.length && remaining > 0; fi++) {
+          var fr = frags[fi];
+          var len = fr.e - fr.s;
+          if (len >= remaining) {
+            var cs = sc.dir === 'back' ? fr.e - remaining : fr.s;
+            workGaps[fr.gi].booked.push({ s: cs, e: cs + remaining });
+            chunks.push({ s: cs, e: cs + remaining, dur: remaining });
+            remaining = 0;
+            break;
+          }
+          if (len >= MIN_SPLIT_CHUNK) {
+            workGaps[fr.gi].booked.push({ s: fr.s, e: fr.e });
+            chunks.push({ s: fr.s, e: fr.e, dur: len });
+            remaining -= len;
+          }
+        }
+      }
+      if (!chunks.length) {
+        unplaced.push({ id: task.id, title: task.title, dur: dur, cat: prefKey, canSplit: false });
+        return;
+      }
+      chunks.sort(function(a, b) { return a.s - b.s; }); /* 번호는 시간 순서대로 (1/2) → (2/2) */
+      var n = chunks.length;
+      chunks.forEach(function(ch, ci) {
+        var many = n > 1;
+        placed.push({
+          id: many ? (task.id + '__p' + (ci + 1)) : task.id,
+          flexId: task.id,
+          s: ch.s, e: ch.e, dur: ch.dur,
+          title: many ? (task.title + ' (' + (ci + 1) + '/' + n + ')') : task.title,
+          cat: prefKey, tip: tip
+        });
+      });
+      if (remaining > 0) {
+        unplaced.push({ id: task.id, title: task.title, dur: remaining, cat: prefKey, remainder: true, canSplit: false });
+      }
+    }
+
+    /* 긴 할 일(dur >= 60) 먼저 — 같은 rank면 긴 것부터. 그다음 짧은 할 일(rank 순). */
+    var flexAll = (dayData.flex || []).map(function(t, i) { return { task: t, i: i, dur: taskDur(t) }; });
+    var longTasks = flexAll.filter(function(x) { return x.dur >= 60; }).sort(function(a, b) {
+      var d = prefInfo(a.task.cat).rank - prefInfo(b.task.cat).rank;
+      return d !== 0 ? d : ((b.dur - a.dur) || (a.i - b.i));
+    });
+    var shortTasks = flexAll.filter(function(x) { return x.dur < 60; }).sort(function(a, b) {
+      var d = prefInfo(a.task.cat).rank - prefInfo(b.task.cat).rank;
+      return d !== 0 ? d : (a.i - b.i);
+    });
+    var queue = longTasks.concat(shortTasks);
+
+    queue.forEach(function(entry, idx) {
+      var task = entry.task;
       var prefKey = normalizePref(task.cat);
       var tips = TIPS[prefKey] || TIPS.any;
       var tip = tips[idx % tips.length];
-      var dur = taskDur(task);
-      var slot = null;
+      var dur = entry.dur;
 
-      if (prefKey === 'wake') {
-        slot = pickForward(dur, activeStart, activeEnd);
-      } else if (prefKey === 'before12') {
-        slot = pickForward(dur, activeStart, Math.min(720, activeEnd)) ||
-               pickForward(dur, activeStart, activeEnd);
-      } else if (prefKey === 'before18') {
-        slot = pickForward(dur, 720, Math.min(1080, activeEnd)) ||
-               pickForward(dur, activeStart, Math.min(1080, activeEnd)) ||
-               pickForward(dur, activeStart, activeEnd);
-      } else if (prefKey === 'before22') {
-        slot = pickForward(dur, 1080, Math.min(1320, activeEnd)) ||
-               pickForward(dur, activeStart, Math.min(1320, activeEnd)) ||
-               pickForward(dur, activeStart, activeEnd);
-      } else if (prefKey === 'beforeSleep') {
-        slot = pickBackward(dur, activeStart, activeEnd);
-      } else {
-        slot = pickForward(dur, activeStart, activeEnd);
+      if (task.split === true) {
+        placeSplit(task, prefKey, dur, tip);
+        return;
       }
-
-      if (slot) {
-        workGaps[slot.gi].booked.push({ s: slot.s, e: slot.e });
-        placed.push({ id: task.id, s: slot.s, e: slot.e, dur: dur, title: task.title, cat: prefKey, tip: tip });
-      } else {
-        unplaced.push({ id: task.id, title: task.title, dur: dur, cat: prefKey });
-      }
+      if (placeWhole(task, prefKey, dur, tip)) return;
+      unplaced.push({ id: task.id, title: task.title, dur: dur, cat: prefKey, canSplit: true });
     });
 
     var rows = [];
@@ -2670,7 +2926,7 @@
         tip: '미리 정해진 고정 일정이에요'
       });
     });
-    placed.forEach(function(p) { rows.push({ kind: 'flex', id: p.id, s: p.s, e: p.e, dur: p.dur, title: p.title, cat: p.cat, tip: p.tip }); });
+    placed.forEach(function(p) { rows.push({ kind: 'flex', id: p.id, flexId: p.flexId, s: p.s, e: p.e, dur: p.dur, title: p.title, cat: p.cat, tip: p.tip }); });
     rows.push({
       kind: 'anchor',
       id: '_sleep',
@@ -2715,6 +2971,10 @@
   /* ------------------------------------------------------------
      PAPER render (기존 동작 그대로)
      ------------------------------------------------------------ */
+  function unplacedLine(u) {
+    return '· ' + esc(u.title) + ' (' + fmtDur(u.dur) + (u.remainder ? ' 남음' : '') + ')';
+  }
+
   function renderPaper(plan) {
     $('datePicker').value = currentDate;
     $('wakeTime').value = dayData.wake || '07:00';
@@ -2803,7 +3063,7 @@
       if (r.kind === 'fixed') {
         toolsHtml += '<button type="button" class="t-edit" data-edit-fixed="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 수정">수정</button>';
       } else if (r.kind === 'flex') {
-        toolsHtml += '<button type="button" class="t-edit" data-edit-flex="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 수정">수정</button>';
+        toolsHtml += '<button type="button" class="t-edit" data-edit-flex="' + esc(r.flexId || r.id) + '" aria-label="' + esc(r.title) + ' 수정">수정</button>';
       }
 
       row.innerHTML =
@@ -2833,10 +3093,12 @@
 
     var ov = $('overflowBox');
     if (plan.unplaced.length > 0) {
+      var canSplitPaper = plan.unplaced.some(function(u) { return u.canSplit; });
       ov.innerHTML =
         '<div class="overflow-box">' +
           '<strong>오늘 빈 시간에 다 안 들어가서 내일로 미루기 추천 (' + plan.unplaced.length + '건)</strong>' +
-          plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + fmtDur(u.dur) + ')'; }).join('<br>') +
+          plan.unplaced.map(unplacedLine).join('<br>') +
+          (canSplitPaper ? '<button type="button" class="overflow-split-btn" data-split-unplaced>남는 시간에 나눠 넣기</button>' : '') +
         '</div>';
     } else {
       ov.innerHTML = '';
@@ -3066,9 +3328,11 @@
       }).join('');
     }
 
+    var canSplitNote = plan.unplaced.some(function(u) { return u.canSplit; });
     $('mOverflowRoutine').innerHTML = plan.unplaced.length
       ? '<div class="m-note"><strong>오늘 빈 시간에 다 안 들어가서 내일로 미루기 추천 (' + plan.unplaced.length + '건)</strong><br>' +
-        plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + fmtDur(u.dur) + ')'; }).join('<br>') + '</div>'
+        plan.unplaced.map(unplacedLine).join('<br>') +
+        (canSplitNote ? '<button type="button" class="m-note-split-btn" data-split-unplaced>남는 시간에 나눠 넣기</button>' : '') + '</div>'
       : '';
   }
 
@@ -3282,7 +3546,7 @@
     render();
   });
 
-  $('collapseSetupBtn').addEventListener('click', function() {
+  function paperBuildProceed() {
     if (isDesktopWidth()) {
       // PC 넓은 화면: 입력 영역을 접지 않고 오른쪽 시간표만 새로 그려 강조한다
       render();
@@ -3292,6 +3556,11 @@
     isCollapsed = true;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('collapseSetupBtn').addEventListener('click', function() {
+    var pending = buildPlan().unplaced.filter(function(u) { return u.canSplit; });
+    if (pending.length > 0) { openSplitPrompt(pending, paperBuildProceed); return; }
+    paperBuildProceed();
   });
 
   $('paperFoldArrow').addEventListener('click', function() {
@@ -3352,7 +3621,11 @@
     });
   });
 
-  $('mBuildBtn').addEventListener('click', function() { setCollapsedModern(true); });
+  $('mBuildBtn').addEventListener('click', function() {
+    var pending = buildPlan().unplaced.filter(function(u) { return u.canSplit; });
+    if (pending.length > 0) { openSplitPrompt(pending, function() { setCollapsedModern(true); }); return; }
+    setCollapsedModern(true);
+  });
   $('mCollapseBtn').addEventListener('click', function() { setCollapsedModern(true); });
   $('mExpandBtn').addEventListener('click', function() { setCollapsedModern(false); });
   $('mFoldArrow').addEventListener('click', function() {
@@ -3399,6 +3672,72 @@
   /* ------------------------------------------------------------
      Bottom sheet: 고정 일정 / 할 일 추가·수정
      ------------------------------------------------------------ */
+  /* ------------------------------------------------------------
+     빈 시간 부족 알림 모달 · 남는 시간에 나눠 넣기
+     ------------------------------------------------------------ */
+  var splitBackdrop = $('splitBackdrop');
+  var splitModal = $('splitModal');
+  var splitProceed = null;
+
+  function closeSplitPrompt() {
+    splitBackdrop.hidden = true;
+    document.body.style.overflow = '';
+    splitModal.innerHTML = '';
+    splitProceed = null;
+  }
+  function markTasksSplit(list) {
+    var changed = false;
+    (list || []).forEach(function(u) {
+      var t = (dayData.flex || []).filter(function(x) { return x.id === u.id; })[0];
+      if (t && t.split !== true) { t.split = true; changed = true; }
+    });
+    if (changed) saveDay(currentDate, dayData);
+    return changed;
+  }
+  function openSplitPrompt(candidates, onProceed) {
+    splitProceed = onProceed || null;
+    splitModal.innerHTML =
+      '<h3 id="splitTitle">한 번에 넣을 빈 시간이 부족해요</h3>' +
+      '<ul class="split-list">' +
+        candidates.map(function(u) { return '<li>· ' + esc(u.title) + ' (' + fmtDur(u.dur) + ')</li>'; }).join('') +
+      '</ul>' +
+      '<p class="split-lead">고정 일정 사이 남는 시간에 나눠서 배치할까요?</p>' +
+      '<div class="split-actions">' +
+        '<button type="button" class="split-btn ghost" data-split-later>내일로 미루기</button>' +
+        '<button type="button" class="split-btn primary" data-split-yes>나눠서 배치하기</button>' +
+      '</div>';
+    splitBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function() { try { var b = splitModal.querySelector('[data-split-yes]'); if (b) b.focus(); } catch (e) {} }, 60);
+  }
+  function dismissSplitPrompt(proceed) {
+    var fn = splitProceed;
+    closeSplitPrompt();
+    if (proceed && fn) fn();
+  }
+  splitModal.addEventListener('click', function(e) {
+    if (e.target.closest('[data-split-later]')) { dismissSplitPrompt(true); return; }
+    if (e.target.closest('[data-split-yes]')) {
+      markTasksSplit(buildPlan().unplaced.filter(function(u) { return u.canSplit; }));
+      var fn = splitProceed;
+      closeSplitPrompt();
+      if (fn) fn(); else render();
+    }
+  });
+  splitBackdrop.addEventListener('click', function(e) {
+    if (e.target === splitBackdrop) dismissSplitPrompt(true);
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !splitBackdrop.hidden) dismissSplitPrompt(true);
+  });
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('[data-split-unplaced]')) return;
+    var pending = buildPlan().unplaced.filter(function(u) { return u.canSplit; });
+    if (!pending.length) return;
+    markTasksSplit(pending);
+    render();
+  });
+
   var sheetBackdrop = $('sheetBackdrop');
   var sheetEl = $('sheet');
   var sheetState = null;
@@ -3991,7 +4330,7 @@
       ctx.font = '500 22px ' + FONT;
       plan.unplaced.forEach(function(u) {
         y += 34;
-        ctx.fillText('· ' + u.title + ' (' + fmtDur(u.dur) + ')', padX + 16, y);
+        ctx.fillText('· ' + u.title + ' (' + fmtDur(u.dur) + (u.remainder ? ' 남음' : '') + ')', padX + 16, y);
       });
       y += 20;
     }
