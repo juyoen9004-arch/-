@@ -27,6 +27,25 @@
     }
   } catch (e) {}
 </script>
+<script>
+  // 구매자 확인 비밀번호 잠금: 첫 페인트 전에 잠금 상태 적용
+  (function () {
+    try {
+      if (localStorage.getItem('dp_buyer_unlock_v1') !== '1') {
+        document.documentElement.classList.add('dpl-locked');
+      }
+    } catch (e) {
+      document.documentElement.classList.add('dpl-locked');
+    }
+  })();
+</script>
+<style>
+  /* 구매자 확인 비밀번호 잠금 — 잠금 전에 앱 내용이 비쳐 보이지 않게 */
+  html.dpl-locked body > .app-shell { visibility: hidden !important; }
+  html.dpl-locked body { overflow: hidden !important; }
+  html:not(.dpl-locked) #dpLock { display: none !important; }
+</style>
+
 <style>
   @font-face {
     font-family: 'GowunDodum';
@@ -4109,6 +4128,138 @@
      Init
      ------------------------------------------------------------ */
   render();
+})();
+</script>
+<!-- ============================================================
+     구매자 확인 비밀번호 잠금 화면 (첫 실행 1회)
+     ============================================================ -->
+<div id="dpLock" role="dialog" aria-modal="true" aria-labelledby="dpLockTitle" aria-describedby="dpLockDesc">
+  <div class="dpl-card">
+    <div class="dpl-top">
+      <span class="dpl-kicker">TODAY'S ROUTINE PLANNER</span>
+    </div>
+    <h1 class="dpl-title" id="dpLockTitle">구매자 확인 비밀번호</h1>
+    <p class="dpl-lead" id="dpLockDesc">결제 후 안내 메시지에 적힌 4자리 숫자를 입력해 주세요.<br><span class="dpl-sub">처음 한 번만 입력하면 이 기기에서는 다시 묻지 않아요.</span></p>
+    <form id="dpLockForm" novalidate autocomplete="off">
+      <label class="dpl-sr" for="dpLockInput">구매자 확인 비밀번호 4자리</label>
+      <input id="dpLockInput" class="dpl-input" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" enterkeyhint="done" placeholder="••••" aria-describedby="dpLockError">
+      <button id="dpLockBtn" class="dpl-btn" type="submit">확인</button>
+    </form>
+    <p id="dpLockError" class="dpl-error" role="alert" hidden>비밀번호가 맞지 않아요. 결제 후 안내 메시지나 사용설명서 첫 장을 확인해 주세요.</p>
+    <p class="dpl-foot">비밀번호를 모르시겠다면 크몽 메시지로 문의해 주세요.</p>
+  </div>
+  <style>
+    #dpLock {
+      position: fixed !important; inset: 0 !important; z-index: 2147483000 !important;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 22px; box-sizing: border-box;
+      background: #FFFFFF !important; color: #18181B !important;
+      font-family: 'GowunDodum', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif !important;
+      line-height: 1.55; text-align: left;
+    }
+    #dpLock .dpl-card { width: 100%; max-width: 372px; border-top: 1.5px solid #18181B; padding: 14px 2px 0; box-sizing: border-box; }
+    #dpLock .dpl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    #dpLock .dpl-kicker { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 0.18em; color: #6B8F7B; }
+    #dpLock .dpl-title { margin: 0 0 10px; font-size: 26px; font-weight: 400; letter-spacing: -0.02em; color: #18181B; line-height: 1.3; }
+    #dpLock .dpl-lead { margin: 0 0 22px; font-size: 14px; line-height: 1.75; color: #3F3F46; word-break: keep-all; }
+    #dpLock .dpl-sub { color: #71717A; }
+    #dpLock .dpl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #dpLock .dpl-input {
+      display: block; width: 100%; height: 60px; margin: 0 0 10px; padding: 0 0 0 0.28em;
+      border: 1px solid #D4D4D8; border-radius: 10px; background: #FAFAFA; color: #18181B;
+      font-family: 'GowunDodum', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      font-size: 30px; line-height: 1; text-align: center; letter-spacing: 0.28em;
+      box-sizing: border-box; -webkit-appearance: none; appearance: none; outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    #dpLock .dpl-input::placeholder { color: #D4D4D8; letter-spacing: 0.28em; }
+    #dpLock .dpl-input:focus { border-color: #6B8F7B; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(107, 143, 123, 0.14); }
+    #dpLock .dpl-input.is-error { border-color: #C2413B; background: #FFF9F8; }
+    #dpLock .dpl-btn {
+      display: block; width: 100%; height: 50px; margin: 0;
+      border: 1px solid #18181B; border-radius: 10px; background: #18181B; color: #FFFFFF;
+      font-family: 'GowunDodum', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      font-size: 15.5px; letter-spacing: 0.04em; cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+      transition: opacity 0.15s ease;
+    }
+    #dpLock .dpl-btn:active { opacity: 0.82; }
+    #dpLock .dpl-btn:focus-visible { outline: 2px solid #6B8F7B; outline-offset: 2px; }
+    #dpLock .dpl-error { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #F0D2CF; border-radius: 8px; background: #FDF6F5; color: #B42318; font-size: 12.5px; line-height: 1.6; text-align: center; word-break: keep-all; }
+    #dpLock .dpl-foot { margin: 26px 0 0; font-size: 12px; line-height: 1.6; color: #A1A1AA; text-align: center; word-break: keep-all; }
+    @media (max-height: 520px) {
+      #dpLock { align-items: flex-start; overflow-y: auto; }
+    }
+  </style>
+</div>
+<script>
+(function () {
+  var KEY = 'dp_buyer_unlock_v1';
+  var TARGET = 'yjc5sk'; /* djb2(4자리 PIN) 해시 — 단순 절차용 */
+  var lock = document.getElementById('dpLock');
+  if (!lock) return;
+  var html = document.documentElement;
+  var form = document.getElementById('dpLockForm');
+  var input = document.getElementById('dpLockInput');
+  var btn = document.getElementById('dpLockBtn');
+  var err = document.getElementById('dpLockError');
+
+  var unlocked = false;
+  try {
+    if (localStorage.getItem(KEY) === '1') unlocked = true;
+  } catch (e) {}
+  if (unlocked) {
+    html.classList.remove('dpl-locked');
+    lock.hidden = true;
+    return;
+  }
+  if (!html.classList.contains('dpl-locked')) html.classList.add('dpl-locked');
+
+  function djb2(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) {
+      h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    }
+    return (h >>> 0).toString(36);
+  }
+  function unlock() {
+    unlocked = true;
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    html.classList.remove('dpl-locked');
+    lock.hidden = true;
+    input.value = '';
+    err.hidden = true;
+    input.classList.remove('is-error');
+    try {
+      var first = document.querySelector('.theme-pill[aria-pressed="true"]') || document.querySelector('.theme-pill');
+      if (first) first.focus();
+    } catch (e) {}
+  }
+  function fail() {
+    err.hidden = false;
+    input.value = '';
+    input.classList.add('is-error');
+    try { input.focus(); } catch (e) {}
+  }
+  input.addEventListener('input', function () {
+    var v = input.value.replace(/[^0-9]/g, '').slice(0, 4);
+    if (v !== input.value) input.value = v;
+    if (!err.hidden) { err.hidden = true; input.classList.remove('is-error'); }
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = input.value.replace(/[^0-9]/g, '');
+    if (pin.length === 4 && djb2(pin) === TARGET) unlock();
+    else fail();
+  });
+  lock.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.key === 'Tab') {
+      if (e.shiftKey && document.activeElement === input) { e.preventDefault(); btn.focus(); }
+      else if (!e.shiftKey && document.activeElement === btn) { e.preventDefault(); input.focus(); }
+    }
+  });
+  try { input.focus(); } catch (e) {}
 })();
 </script>
 <script>
