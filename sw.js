@@ -1,5 +1,5 @@
 /* 오늘의 루틴 플래너 — 서비스 워커 (오프라인 캐시 + 최신 페이지 우선) */
-const CACHE = 'routine-planner-v5';
+const CACHE = 'routine-planner-v6';
 const ASSETS = [
   './',
   './index.html',
