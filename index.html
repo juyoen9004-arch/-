@@ -386,6 +386,30 @@
     color: var(--ink);
     border: 1.5px solid #6B8F7B;
   }
+  #viewPaperWrap .custom-dur {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #viewPaperWrap .custom-dur[hidden] { display: none; }
+  #viewPaperWrap .custom-dur input[type="number"] {
+    width: 92px;
+    padding: 6px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  #viewPaperWrap .custom-dur input[type="number"]:focus { border-color: #6B8F7B; }
+  #viewPaperWrap .custom-dur input[type="number"].invalid { border-color: #DC2626; }
+  #viewPaperWrap .custom-dur .unit { font-size: 12px; color: var(--ink-soft); }
+  #viewPaperWrap .custom-dur .hint { font-size: 11px; color: var(--ink-muted); }
+  #viewPaperWrap .custom-dur-err { margin-top: 4px; font-size: 11.5px; color: #DC2626; }
+  #viewPaperWrap .custom-dur-err[hidden] { display: none; }
 
   #viewPaperWrap .btn {
     width: 100%;
@@ -1348,6 +1372,26 @@
     background: var(--maccent-soft, #EEF4FF);
     font-weight: 700;
   }
+  .sheet-custom-dur { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .sheet-custom-dur[hidden] { display: none; }
+  .sheet-custom-dur input[type="number"] {
+    width: 120px;
+    height: 44px;
+    border: 1px solid var(--mline, #E5E7EB);
+    border-radius: 12px;
+    background: var(--mbg, #FFFFFF);
+    color: var(--mink, #0B1220);
+    font-family: inherit;
+    font-size: 16px;
+    padding: 0 12px;
+    outline: none;
+  }
+  .sheet-custom-dur input[type="number"]:focus { border-color: var(--maccent, #1D4ED8); }
+  .sheet-custom-dur input[type="number"].invalid { border-color: #DC2626; }
+  .sheet-custom-dur .unit { font-size: 14px; font-weight: 600; color: var(--msub, #6B7280); }
+  .sheet-custom-dur .hint { font-size: 12px; color: var(--mmuted, #9CA3AF); }
+  .sheet-dur-err { margin-top: 6px; font-size: 12.5px; color: #DC2626; }
+  .sheet-dur-err[hidden] { display: none; }
   .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
   .sheet-btn {
     height: 52px;
@@ -1446,6 +1490,12 @@
     color: var(--ink);
     font-weight: 400;
   }
+  html[data-theme="paper"] .sheet-custom-dur input[type="number"] {
+    border-radius: 5px;
+    font-weight: 400;
+  }
+  html[data-theme="paper"] .sheet-custom-dur .unit { font-weight: 400; color: var(--ink-soft); }
+  html[data-theme="paper"] .sheet-custom-dur .hint { color: var(--ink-soft); }
   html[data-theme="paper"] .sheet-btn {
     border-radius: 5px;
     font-weight: 400;
@@ -1742,16 +1792,23 @@
                 <button type="button" class="chip active" data-val="30">30분</button>
                 <button type="button" class="chip" data-val="45">45분</button>
                 <button type="button" class="chip" data-val="60">1시간</button>
-                <button type="button" class="chip" data-val="90">1시간 반</button>
+                <button type="button" class="chip" data-val="custom">직접 입력</button>
               </div>
+              <div class="custom-dur" id="durCustomWrap" hidden>
+                <input type="number" id="durCustomInput" inputmode="numeric" min="10" max="360" step="1" placeholder="예: 90" aria-label="예상 시간 직접 입력 (분)">
+                <span class="unit">분</span>
+                <span class="hint">10~360분</span>
+              </div>
+              <div class="custom-dur-err" id="durCustomErr" hidden>10~360분 사이로 입력해 주세요.</div>
             </div>
             <div class="field">
-              <label>성격 (배치 시간대 기준)</label>
+              <label>배치 시간</label>
               <div class="chips" id="catChips">
-                <button type="button" class="chip active" data-val="focus">집중(오전)</button>
-                <button type="button" class="chip" data-val="out">외출(낮)</button>
-                <button type="button" class="chip" data-val="home">생활(오후)</button>
-                <button type="button" class="chip" data-val="light">마무리(밤)</button>
+                <button type="button" class="chip active" data-val="wake">기상 후</button>
+                <button type="button" class="chip" data-val="before12">낮 12시 이전</button>
+                <button type="button" class="chip" data-val="before18">오후 6시 이전</button>
+                <button type="button" class="chip" data-val="before22">밤 10시 전</button>
+                <button type="button" class="chip" data-val="beforeSleep">취침 전</button>
               </div>
             </div>
 
@@ -1930,30 +1987,74 @@
   /* ------------------------------------------------------------
      Constants & utils
      ------------------------------------------------------------ */
-  var CAT = {
-    focus: { label: '집중', cls: 'type-focus', tag: 'tag-focus', rank: 1 },
-    out:   { label: '외출', cls: 'type-out',   tag: 'tag-out',   rank: 2 },
-    home:  { label: '생활', cls: 'type-home',  tag: 'tag-home',  rank: 3 },
-    light: { label: '마무리', cls: 'type-light', tag: 'tag-light', rank: 4 }
+  /* 배치 시간(선호 시간대) 5가지.
+     예전 버전에서 저장된 값(집중/외출/생활/마무리, 오전/오후/상관없음 등)은
+     normalizePref()가 읽을 때마다 새 기준으로 바꿔 호환한다. */
+  var PREF = {
+    wake:        { label: '기상 후',       cls: 'type-wake',        rank: 1 },
+    before12:    { label: '낮 12시 이전',  cls: 'type-before12',    rank: 2 },
+    before18:    { label: '오후 6시 이전', cls: 'type-before18',    rank: 3 },
+    before22:    { label: '밤 10시 전',    cls: 'type-before22',    rank: 4 },
+    beforeSleep: { label: '취침 전',       cls: 'type-beforeSleep', rank: 5 },
+    any:         { label: '상관없음',      cls: 'type-any',         rank: 6 }
   };
+  var PREF_OPTIONS = [
+    ['wake', '기상 후'],
+    ['before12', '낮 12시 이전'],
+    ['before18', '오후 6시 이전'],
+    ['before22', '밤 10시 전'],
+    ['beforeSleep', '취침 전']
+  ];
+  function normalizePref(v) {
+    if (v == null) return 'any';
+    var k = String(v).trim();
+    if (PREF[k]) return k;
+    var low = k.toLowerCase();
+    if (low === 'focus' || k === '집중' || k === '오전' || k === '오전 시간') return 'before12';
+    if (low === 'out' || low === 'home' || k === '외출' || k === '생활' || k === '오후' || k === '낮') return 'before18';
+    if (low === 'light' || k === '마무리' || k === '밤' || k === '저녁') return 'beforeSleep';
+    if (k === '기상후' || low === 'morning') return 'wake';
+    if (k === '낮 12시 전' || k === '12시 이전' || low === 'beforenoon') return 'before12';
+    if (k === '오후 6시 전' || k === '18시 이전' || low === 'beforeevening') return 'before18';
+    if (k === '밤 10시 이전' || k === '22시 이전' || k === '밤10시 전' || low === 'beforenight') return 'before22';
+    if (k === '취침전' || k === '자기 전' || low === 'beforesleep') return 'beforeSleep';
+    if (k === '상관없음' || k === '아무때나' || low === 'none' || low === 'free') return 'any';
+    return 'any';
+  }
+  function prefInfo(v) {
+    return PREF[normalizePref(v)] || PREF.any;
+  }
+  function taskDur(v) {
+    var p = (v && typeof v === 'object') ? v.dur : v;
+    var n = Number(p);
+    return (isFinite(n) && n > 0) ? Math.round(n) : 30;
+  }
 
   var TIPS = {
-    focus: [
+    wake: [
+      '일어나자마자 1분만 몸을 풀고 바로 시작하면 하루가 가볍게 열려요',
+      '시작 전 물 한 잔 마시고, 가장 가벼운 준비 동작 하나만 먼저 하기'
+    ],
+    before12: [
       '방해되는 알림 끄고 타이머 맞춘 뒤 핵심 1가지만 끝내기',
       '시작 전 물 한 잔 마시고, 완벽보다 초안 완성에 집중하기',
       '중간에 5분씩 눈을 쉬어 주면 집중력이 끝까지 유지돼요'
     ],
-    out: [
+    before18: [
       '나가는 동선에 택배·장보기·볼일을 한 번에 묶어 처리하기',
-      '출발 10분 전 준비물·메모 먼저 체크하고 가볍게 나서기'
+      '출발 10분 전 준비물·메모 먼저 체크하고 가볍게 나서기',
+      '점심 뒤 몸을 가볍게 움직이며 시작하면 오후가 잘 풀려요'
     ],
-    home: [
+    before22: [
       '좋아하는 음악이나 라디오 틀고 정해진 시간 안에 딱 끝내기',
       '가장 눈에 띄는 구역 하나부터 치우면 리듬이 금방 살아나요'
     ],
-    light: [
+    beforeSleep: [
       '힘 빼고 가볍게 훑어보며 하루를 정리하는 시간으로 쓰기',
       '내일 아침 바로 시작할 1가지만 적어두고 편히 쉬기'
+    ],
+    any: [
+      '지금 비는 시간에 맞춰 가볍게 시작하고, 끝나면 체크해 두기'
     ]
   };
 
@@ -2035,11 +2136,11 @@
         { id: 'fx3', title: '저녁 식사 준비 & 식사', start: '18:30', end: '19:40' }
       ],
       flex: [
-        { id: 'fl1', title: '독서 30분 & 문장 기록', dur: 30, cat: 'focus' },
-        { id: 'fl2', title: '블로그 글감 & 스티커 아이디어 정리', dur: 45, cat: 'focus' },
-        { id: 'fl3', title: '동네 마트 장보기', dur: 45, cat: 'out' },
-        { id: 'fl4', title: '거실 정리 & 빨래 개기', dur: 30, cat: 'home' },
-        { id: 'fl5', title: '가벼운 스트레칭 & 하루 회고', dur: 20, cat: 'light' }
+        { id: 'fl1', title: '독서 30분 & 문장 기록', dur: 30, cat: 'before12' },
+        { id: 'fl2', title: '블로그 글감 & 스티커 아이디어 정리', dur: 45, cat: 'before12' },
+        { id: 'fl3', title: '동네 마트 장보기', dur: 45, cat: 'before18' },
+        { id: 'fl4', title: '거실 정리 & 빨래 개기', dur: 30, cat: 'before18' },
+        { id: 'fl5', title: '가벼운 스트레칭 & 하루 회고', dur: 20, cat: 'beforeSleep' }
       ]
     };
   }
@@ -2064,7 +2165,8 @@
   var currentDate = todayStr();
   var dayData = loadDay(currentDate);
   var selDur = 30;
-  var selCat = 'focus';
+  var selDurCustom = false;
+  var selCat = 'wake';
   var lastGeneratedRows = [];
   var isCollapsed = false;
 
@@ -2094,41 +2196,108 @@
     var cursor = activeStart;
     fixedBlocks.forEach(function(fb) {
       var clampedS = Math.max(cursor, fb.s);
-      if (clampedS - cursor >= 15) gaps.push({ s: cursor, e: clampedS });
+      if (clampedS - cursor >= 10) gaps.push({ s: cursor, e: clampedS });
       cursor = Math.max(cursor, Math.min(activeEnd, fb.e));
     });
-    if (activeEnd - cursor >= 15) gaps.push({ s: cursor, e: activeEnd });
+    if (activeEnd - cursor >= 10) gaps.push({ s: cursor, e: activeEnd });
 
-    var queue = (dayData.flex || []).slice().sort(function(a, b) {
-      return (CAT[a.cat] ? CAT[a.cat].rank : 5) - (CAT[b.cat] ? CAT[b.cat].rank : 5);
-    });
-
+    /* 빈 시간대 5가지 기준으로 자동 배치
+       - 기상 후       : 활동 시작(기상 20분 뒤)부터 가장 이른 빈 시간
+       - 낮 12시 이전  : 12:00 전에 끝나는 빈 시간 (없으면 하루 전체 이른 곳)
+       - 오후 6시 이전 : 12:00~18:00 빈 시간 → 18:00 전 아무 곳 → 하루 전체
+       - 밤 10시 전    : 18:00~22:00 빈 시간 → 22:00 전 아무 곳 → 하루 전체
+       - 취침 전       : 활동 종료(취침 30분 전)에서 뒤로 세어 가장 늦은 빈 시간 */
+    var GAP_BUFFER = 10;
+    var workGaps = gaps.map(function(g) { return { s: g.s, e: g.e, booked: [] }; });
     var placed = [];
     var unplaced = [];
-    var gapCursors = gaps.map(function(g) { return { s: g.s, e: g.e, cur: g.s }; });
+
+    function clipGap(g, lo, hi) {
+      var gs = Math.max(g.s, lo);
+      var ge = Math.min(g.e, hi);
+      return ge - gs >= 10 ? { gs: gs, ge: ge } : null;
+    }
+    function pickForward(dur, lo, hi) {
+      for (var gi = 0; gi < workGaps.length; gi++) {
+        var g = workGaps[gi];
+        var c = clipGap(g, lo, hi);
+        if (!c || c.ge - c.gs < dur) continue;
+        var booked = g.booked.slice().sort(function(a, b) { return a.s - b.s; });
+        var cand = c.gs;
+        var ok = false;
+        for (var tries = 0; tries <= booked.length; tries++) {
+          if (cand + dur > c.ge) break;
+          var hit = null;
+          for (var bi = 0; bi < booked.length; bi++) {
+            var bk = booked[bi];
+            if (cand < bk.e + GAP_BUFFER && cand + dur > bk.s - GAP_BUFFER) { hit = bk; break; }
+          }
+          if (!hit) { ok = true; break; }
+          cand = hit.e + GAP_BUFFER;
+        }
+        if (ok && cand + dur <= c.ge) return { gi: gi, s: cand, e: cand + dur };
+      }
+      return null;
+    }
+    function pickBackward(dur, lo, hi) {
+      for (var gi = workGaps.length - 1; gi >= 0; gi--) {
+        var g = workGaps[gi];
+        var c = clipGap(g, lo, hi);
+        if (!c || c.ge - c.gs < dur) continue;
+        var booked = g.booked.slice().sort(function(a, b) { return b.e - a.e; });
+        var candEnd = c.ge;
+        var ok = false;
+        for (var tries = 0; tries <= booked.length; tries++) {
+          if (candEnd - dur < c.gs) break;
+          var hit = null;
+          for (var bi = 0; bi < booked.length; bi++) {
+            var bk = booked[bi];
+            if (candEnd - dur < bk.e + GAP_BUFFER && candEnd > bk.s - GAP_BUFFER) { hit = bk; break; }
+          }
+          if (!hit) { ok = true; break; }
+          candEnd = hit.s - GAP_BUFFER;
+        }
+        if (ok && candEnd - dur >= c.gs) return { gi: gi, s: candEnd - dur, e: candEnd };
+      }
+      return null;
+    }
+
+    var queue = (dayData.flex || []).slice().sort(function(a, b) {
+      return prefInfo(a.cat).rank - prefInfo(b.cat).rank;
+    });
 
     queue.forEach(function(task, idx) {
-      var tipList = TIPS[task.cat] || TIPS.light;
-      var tip = tipList[idx % tipList.length];
-      var indices = task.cat === 'light'
-        ? Object.keys(gapCursors).map(Number).reverse()
-        : Object.keys(gapCursors).map(Number);
+      var prefKey = normalizePref(task.cat);
+      var tips = TIPS[prefKey] || TIPS.any;
+      var tip = tips[idx % tips.length];
+      var dur = taskDur(task);
+      var slot = null;
 
-      var fitted = false;
-      for (var qi = 0; qi < indices.length; qi++) {
-        var gi = indices[qi];
-        var g = gapCursors[gi];
-        var buffer = g.cur === g.s ? 0 : 10;
-        if (g.cur + buffer + task.dur <= g.e) {
-          var s = g.cur + buffer;
-          var e = s + task.dur;
-          g.cur = e;
-          placed.push({ id: task.id, s: s, e: e, dur: task.dur, title: task.title, cat: task.cat, tip: tip });
-          fitted = true;
-          break;
-        }
+      if (prefKey === 'wake') {
+        slot = pickForward(dur, activeStart, activeEnd);
+      } else if (prefKey === 'before12') {
+        slot = pickForward(dur, activeStart, Math.min(720, activeEnd)) ||
+               pickForward(dur, activeStart, activeEnd);
+      } else if (prefKey === 'before18') {
+        slot = pickForward(dur, 720, Math.min(1080, activeEnd)) ||
+               pickForward(dur, activeStart, Math.min(1080, activeEnd)) ||
+               pickForward(dur, activeStart, activeEnd);
+      } else if (prefKey === 'before22') {
+        slot = pickForward(dur, 1080, Math.min(1320, activeEnd)) ||
+               pickForward(dur, activeStart, Math.min(1320, activeEnd)) ||
+               pickForward(dur, activeStart, activeEnd);
+      } else if (prefKey === 'beforeSleep') {
+        slot = pickBackward(dur, activeStart, activeEnd);
+      } else {
+        slot = pickForward(dur, activeStart, activeEnd);
       }
-      if (!fitted) unplaced.push(task);
+
+      if (slot) {
+        workGaps[slot.gi].booked.push({ s: slot.s, e: slot.e });
+        placed.push({ id: task.id, s: slot.s, e: slot.e, dur: dur, title: task.title, cat: prefKey, tip: tip });
+      } else {
+        unplaced.push({ id: task.id, title: task.title, dur: dur, cat: prefKey });
+      }
     });
 
     var rows = [];
@@ -2227,14 +2396,14 @@
     var flEl = $('flexList');
     flEl.innerHTML = '';
     (dayData.flex || []).forEach(function(t) {
-      var m = CAT[t.cat] || CAT.light;
+      var m = prefInfo(t.cat);
       var div = document.createElement('div');
       div.className = 'mini-item';
       div.innerHTML =
         '<button type="button" class="mini-item-open" data-edit-flex="' + esc(t.id) + '" aria-label="' + esc(t.title) + ' 할 일 수정">' +
           '<span class="mini-item-text">' +
             '<span class="mini-item-title">' + esc(t.title) + '</span>' +
-            '<span class="mini-item-sub">' + m.label + ' · ' + t.dur + '분</span>' +
+            '<span class="mini-item-sub">' + m.label + ' · ' + fmtDur(taskDur(t)) + '</span>' +
           '</span>' +
           CHEV_SVG +
         '</button>';
@@ -2272,10 +2441,10 @@
         tagCls = 'tag tag-fixed';
         tagTxt = '고정 · ' + fmtDur(r.dur);
       } else if (r.kind === 'flex') {
-        var m = CAT[r.cat] || CAT.light;
+        var m = prefInfo(r.cat);
         cardCls = m.cls;
         tagCls = 'tag';
-        tagTxt = m.label + ' · ' + r.dur + '분';
+        tagTxt = m.label + ' · ' + fmtDur(r.dur);
       }
 
       var toolsHtml = '<span class="' + tagCls + '">' + tagTxt + '</span>';
@@ -2315,7 +2484,7 @@
       ov.innerHTML =
         '<div class="overflow-box">' +
           '<strong>오늘 빈 시간에 다 안 들어가서 내일로 미루기 추천 (' + plan.unplaced.length + '건)</strong>' +
-          plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + u.dur + '분)'; }).join('<br>') +
+          plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + fmtDur(u.dur) + ')'; }).join('<br>') +
         '</div>';
     } else {
       ov.innerHTML = '';
@@ -2420,7 +2589,7 @@
         return '<button type="button" class="m-item" data-edit-flex="' + esc(t.id) + '">' +
           '<span class="fi-main">' +
             '<span class="fi-title">' + esc(t.title) + '</span>' +
-            '<span class="fi-sub">' + t.dur + '분</span>' +
+            '<span class="fi-sub">' + prefInfo(t.cat).label + ' · ' + fmtDur(taskDur(t)) + '</span>' +
           '</span>' + CHEV_SVG + '</button>';
       }).join('');
     }
@@ -2492,7 +2661,7 @@
 
     $('mOverflowRoutine').innerHTML = plan.unplaced.length
       ? '<div class="m-note"><strong>오늘 빈 시간에 다 안 들어가서 내일로 미루기 추천 (' + plan.unplaced.length + '건)</strong><br>' +
-        plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + u.dur + '분)'; }).join('<br>') + '</div>'
+        plan.unplaced.map(function(u) { return '· ' + esc(u.title) + ' (' + fmtDur(u.dur) + ')'; }).join('<br>') + '</div>'
       : '';
   }
 
@@ -2593,13 +2762,34 @@
   $('wakeTime').addEventListener('change', function(e) { setWake(e.target.value); });
   $('sleepTime').addEventListener('change', function(e) { setSleep(e.target.value); });
 
+  function clearPaperDurError() {
+    $('durCustomErr').hidden = true;
+    $('durCustomInput').classList.remove('invalid');
+  }
+  function readCustomMinutes(inp) {
+    var raw = String((inp && inp.value) || '').trim();
+    if (!/^[0-9]+$/.test(raw)) return null;
+    var n = Number(raw);
+    return (n >= 10 && n <= 360) ? n : null;
+  }
   $('durChips').addEventListener('click', function(e) {
     var b = e.target.closest('.chip');
     if (!b) return;
     document.querySelectorAll('#durChips .chip').forEach(function(c) { c.classList.remove('active'); });
     b.classList.add('active');
-    selDur = Number(b.dataset.val);
+    if (b.dataset.val === 'custom') {
+      selDurCustom = true;
+      $('durCustomWrap').hidden = false;
+      clearPaperDurError();
+      setTimeout(function() { try { $('durCustomInput').focus(); } catch (err) {} }, 30);
+    } else {
+      selDurCustom = false;
+      selDur = Number(b.dataset.val);
+      $('durCustomWrap').hidden = true;
+      clearPaperDurError();
+    }
   });
+  $('durCustomInput').addEventListener('input', clearPaperDurError);
 
   $('catChips').addEventListener('click', function(e) {
     var b = e.target.closest('.chip');
@@ -2628,8 +2818,20 @@
     var inp = $('flexTitle');
     var title = inp.value.trim();
     if (!title) { inp.focus(); return; }
+    var dur = selDur;
+    if (selDurCustom) {
+      var customInp = $('durCustomInput');
+      var n = readCustomMinutes(customInp);
+      if (n === null) {
+        $('durCustomErr').hidden = false;
+        customInp.classList.add('invalid');
+        customInp.focus();
+        return;
+      }
+      dur = n;
+    }
     dayData.flex = dayData.flex || [];
-    dayData.flex.push({ id: 'fl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, dur: selDur, cat: selCat });
+    dayData.flex.push({ id: 'fl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, dur: dur, cat: selCat });
     saveDay(currentDate, dayData);
     inp.value = '';
     render();
@@ -2822,20 +3024,30 @@
     render();
   }
 
-  var DUR_OPTIONS = [15, 30, 45, 60, 90];
-  var CAT_OPTIONS = [['focus', '집중(오전)'], ['out', '외출(낮)'], ['home', '생활(오후)'], ['light', '마무리(밤)']];
+  var DUR_OPTIONS = [15, 30, 45, 60];
+  var DUR_MIN = 10, DUR_MAX = 360;
 
   function openFlexSheet(task) {
     var isEdit = !!task;
-    var t = task || { title: '', dur: 30, cat: 'focus' };
-    sheetState = { kind: 'flex', id: isEdit ? task.id : null, dur: t.dur || 30, cat: t.cat || 'focus' };
+    var t = task || { title: '', dur: 30, cat: 'wake' };
+    var durVal = taskDur(t);
+    var isPreset = DUR_OPTIONS.indexOf(durVal) >= 0;
+    sheetState = {
+      kind: 'flex',
+      id: isEdit ? task.id : null,
+      mode: isPreset ? 'preset' : 'custom',
+      dur: durVal,
+      cat: task ? normalizePref(t.cat) : 'wake'
+    };
 
     var durHtml = DUR_OPTIONS.map(function(d) {
-      return '<button type="button" class="sheet-chip' + (d === sheetState.dur ? ' on' : '') + '" data-dur="' + d + '">' + fmtDur(d) + '</button>';
-    }).join('');
-    var catHtml = CAT_OPTIONS.map(function(c) {
+      return '<button type="button" class="sheet-chip' + (sheetState.mode === 'preset' && d === sheetState.dur ? ' on' : '') + '" data-dur="' + d + '">' + fmtDur(d) + '</button>';
+    }).join('') +
+      '<button type="button" class="sheet-chip' + (sheetState.mode === 'custom' ? ' on' : '') + '" data-dur="custom">직접 입력</button>';
+    var catHtml = PREF_OPTIONS.map(function(c) {
       return '<button type="button" class="sheet-chip' + (c[0] === sheetState.cat ? ' on' : '') + '" data-cat="' + c[0] + '">' + c[1] + '</button>';
     }).join('');
+    var customVal = sheetState.mode === 'custom' ? String(sheetState.dur) : '';
 
     sheetEl.innerHTML =
       '<div class="sheet-grab"></div>' +
@@ -2843,8 +3055,14 @@
       '<h3 id="sheetHeading">' + (isEdit ? '할 일 수정' : '할 일 추가') + '</h3>' +
       '<div class="sheet-field"><label for="shTitle">할 일</label>' +
         '<input type="text" id="shTitle" placeholder="예: 독서 30분, 장보기, 블로그 글쓰기" maxlength="60" autocomplete="off" value="' + esc(t.title) + '"></div>' +
-      '<div class="sheet-field"><label>예상 시간</label><div class="sheet-chips" id="shDurChips">' + durHtml + '</div></div>' +
-      '<div class="sheet-field"><label>성격 (배치 시간대 기준)</label><div class="sheet-chips" id="shCatChips">' + catHtml + '</div></div>' +
+      '<div class="sheet-field"><label>예상 시간</label><div class="sheet-chips" id="shDurChips">' + durHtml + '</div>' +
+        '<div class="sheet-custom-dur" id="shDurCustomWrap"' + (sheetState.mode === 'custom' ? '' : ' hidden') + '>' +
+          '<input type="number" id="shDurCustomInput" inputmode="numeric" min="' + DUR_MIN + '" max="' + DUR_MAX + '" step="1" placeholder="예: 90" aria-label="예상 시간 직접 입력 (분)" value="' + esc(customVal) + '">' +
+          '<span class="unit">분</span><span class="hint">' + DUR_MIN + '~' + DUR_MAX + '분 사이</span>' +
+        '</div>' +
+        '<div class="sheet-dur-err" id="shDurErr" hidden>' + DUR_MIN + '~' + DUR_MAX + '분 사이로 입력해 주세요.</div>' +
+      '</div>' +
+      '<div class="sheet-field"><label>배치 시간</label><div class="sheet-chips" id="shCatChips">' + catHtml + '</div></div>' +
       '<div class="sheet-actions">' +
         (isEdit ? '<button class="sheet-btn danger" type="button" data-sheet-delete>삭제</button>' : '') +
         '<button class="sheet-btn primary" type="button" data-sheet-save>' + (isEdit ? '저장' : '담기') + '</button>' +
@@ -2862,12 +3080,31 @@
         render();
       });
     }
+    function clearDurErr() {
+      var errEl = $('shDurErr');
+      var inpEl = $('shDurCustomInput');
+      if (errEl) errEl.hidden = true;
+      if (inpEl) inpEl.classList.remove('invalid');
+    }
     $('shDurChips').addEventListener('click', function(e) {
       var b = e.target.closest('.sheet-chip');
       if (!b) return;
-      sheetState.dur = Number(b.getAttribute('data-dur'));
+      var v = b.getAttribute('data-dur');
       Array.prototype.forEach.call($('shDurChips').children, function(c) { c.classList.toggle('on', c === b); });
+      if (v === 'custom') {
+        sheetState.mode = 'custom';
+        $('shDurCustomWrap').hidden = false;
+        clearDurErr();
+        setTimeout(function() { try { $('shDurCustomInput').focus(); } catch (err) {} }, 30);
+      } else {
+        sheetState.mode = 'preset';
+        sheetState.dur = Number(v);
+        $('shDurCustomWrap').hidden = true;
+        clearDurErr();
+      }
     });
+    $('shDurCustomInput').addEventListener('input', clearDurErr);
+    $('shDurCustomInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); saveFlexSheet(); } });
     $('shCatChips').addEventListener('click', function(e) {
       var b = e.target.closest('.sheet-chip');
       if (!b) return;
@@ -2881,12 +3118,24 @@
     var titleInp = $('shTitle');
     var title = (titleInp.value || '').trim();
     if (!title) { titleInp.focus(); titleInp.classList.add('invalid'); return; }
+    var dur = sheetState.dur;
+    if (sheetState.mode === 'custom') {
+      var inp = $('shDurCustomInput');
+      var n = readCustomMinutes(inp);
+      if (n === null) {
+        $('shDurErr').hidden = false;
+        inp.classList.add('invalid');
+        inp.focus();
+        return;
+      }
+      dur = n;
+    }
     if (sheetState.id) {
       var t = (dayData.flex || []).filter(function(x) { return x.id === sheetState.id; })[0];
-      if (t) { t.title = title; t.dur = sheetState.dur; t.cat = sheetState.cat; }
+      if (t) { t.title = title; t.dur = dur; t.cat = sheetState.cat; }
     } else {
       dayData.flex = dayData.flex || [];
-      dayData.flex.push({ id: 'fl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, dur: sheetState.dur, cat: sheetState.cat });
+      dayData.flex.push({ id: 'fl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title, dur: dur, cat: sheetState.cat });
     }
     saveDay(currentDate, dayData);
     closeSheet();
@@ -3268,7 +3517,7 @@
       ctx.fillStyle = P.sub;
       ctx.textAlign = 'right';
       ctx.font = '500 20px ' + FONT;
-      var meta = r.kind === 'fixed' ? '고정 · ' + fmtDur(r.dur) : '할 일 · ' + r.dur + '분';
+      var meta = r.kind === 'fixed' ? '고정 · ' + fmtDur(r.dur) : prefInfo(r.cat).label + ' · ' + fmtDur(r.dur);
       ctx.fillText(meta, W - padX, y + 50);
       ctx.textAlign = 'left';
 
@@ -3291,7 +3540,7 @@
       ctx.font = '500 22px ' + FONT;
       plan.unplaced.forEach(function(u) {
         y += 34;
-        ctx.fillText('· ' + u.title + ' (' + u.dur + '분)', padX + 16, y);
+        ctx.fillText('· ' + u.title + ' (' + fmtDur(u.dur) + ')', padX + 16, y);
       });
       y += 20;
     }
