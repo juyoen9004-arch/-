@@ -1,0 +1,27 @@
+{
+  "name": "오늘의 루틴 플래너",
+  "short_name": "루틴 플래너",
+  "description": "해야 할 일만 적으면 빈 시간에 알아서 배치해 주는 하루 루틴 플래너. 3가지 테마, A4 PDF 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F2FF",
+  "theme_color": "#7C4DFF",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
